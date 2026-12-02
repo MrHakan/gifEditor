@@ -1,36 +1,54 @@
 # GIF Editor
 
-A lightweight, powerful, and pure browser-based GIF editor. No server-side processing required—everything happens locally in your browser.
+A browser-based GIF editor: load a GIF, trim it, add text, apply filters and padding, then download the edited GIF. Everything runs locally in your browser; nothing is uploaded.
+
+[![Live demo](https://img.shields.io/badge/live%20demo-mrhakan.github.io%2FgifEditor-22c55e?style=for-the-badge&logo=githubpages&logoColor=white)](https://mrhakan.github.io/gifEditor/)
+![JavaScript](https://img.shields.io/badge/javascript-vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
+
+![GIF Editor with a loaded GIF and a text layer](docs/screenshot.webp)
 
 ## Features
 
-- **Drag & Drop Upload**: Easily upload any `.gif` file.
-- **Frame Trimming & Scrubbing**: Navigate through frames and choose exactly what part of the GIF to keep.
-- **Draggable Text Layers**: Add multiple text overlays with modern typography (Inter, Impact, etc.). Drag them directly on the preview to reposition.
-- **Dynamic Styling**: Change font size, colors, bold/italic, shadows, and outlines.
-- **Real-time Filters**: Apply Brightness, Contrast, Saturation, Grayscale, Sepia, and Invert filters.
-- **Padding & Backgrounds**: Add margins to your GIF with custom background colors.
-- **High-Quality Export**: Preserves original frame delays and applies all edits to the final rendered GIF.
-- **GitHub Pages Ready**: Optimized for static hosting.
+- **Load**: drag and drop a `.gif` or pick a file; shows dimensions, frame count, duration and file size
+- **Trim and scrub**: play/pause, step through frames and choose a start and end frame
+- **Text layers**: add as many as you like, edit the text, then drag each one on the preview to position it
+  - 21 fonts (Inter, Roboto, Impact, Anton, Bebas Neue, Lobster, Permanent Marker, ...)
+  - size, color, alignment, bold, italic, drop shadow (adjustable blur) and outline (color and width)
+- **Filters** with individual reset buttons: brightness, contrast, saturation, grayscale, sepia, invert
+- **Padding**: top, right, bottom and left margins with a background color
+- **Export**: renders every frame in the selected range with all edits, keeps each frame's original delay, shows progress and downloads the new GIF
 
-## Getting Started
+## Usage
 
-Simply open `index.html` in a modern web browser. 
-
-For the best experience (and to avoid potential local file restrictions for web workers), it's recommended to serve the folder using a local web server:
+Open the [live demo](https://mrhakan.github.io/gifEditor/), or run it locally:
 
 ```bash
-npx serve .
+git clone https://github.com/MrHakan/gifEditor.git
+cd gifEditor
+python3 -m http.server 8000
 ```
 
-## Built With
+Then open <http://localhost:8000>. Use a local server rather than opening `index.html`
+directly: the GIF encoder runs in a Web Worker (`gif.worker.js`), which browsers block on `file://` pages.
 
-- **HTML5 Canvas**: For frame processing and text rendering.
-- **Vanilla CSS**: Clean, minimal, and responsive UI.
-- **Vanilla JavaScript**: Core application logic.
-- **[omggif](https://github.com/deanm/omggif)**: GIF decoding and frame parsing.
-- **[gif.js](https://github.com/jnordberg/gif.js)**: High-performance GIF encoding.
+An internet connection is needed on first load: the GIF libraries and fonts come from CDNs.
+
+## How it works
+
+1. [omggif](https://github.com/deanm/omggif) decodes the GIF into full frames (handling frame disposal) and their delays.
+2. The preview is drawn on an HTML canvas; filters are applied per pixel and text with the Canvas 2D API.
+3. On export, each frame is composed again at full size (padding, filtered frame, text) and passed to [gif.js](https://github.com/jnordberg/gif.js), which encodes the GIF in two Web Workers.
+
+## Project structure
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | Layout and controls |
+| `app.js` | Parsing, playback, text layers, filters, padding and export |
+| `style.css` | Styling |
+| `gif.worker.js` | gif.js encoder worker |
 
 ## License
 
-This project is licensed under the [GNU General Public License v3.0](LICENSE).
+GPL-3.0. See [LICENSE](LICENSE).
